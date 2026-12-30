@@ -1,346 +1,189 @@
-# CUMCM2025-B: 基于 Drude-Sellmeier 模型的碳化硅外延层厚度的反演算法
+# CUMCM2025-B · 碳化硅外延层厚度的确定
 
-🏆 本项目为**中国大学生数学建模竞赛2025** B题的完整解决方案，论文荣获江苏省三等奖！🎉
+🏆 2025 年高教社杯全国大学生数学建模竞赛 B 题，参赛论文荣获**江苏省三等奖**！🎉
 
-## 📑 目录
+[赛题原文](problem/topic-B.pdf) · [原始数据](data/README.md) · [参赛论文](v1_competition/paper/paper.pdf) · [建模报告](v2_research/report/analysis.pdf) · [对照实验](comparison/README.md) · [交互光谱](#交互光谱) · [快速开始](#-快速开始)
 
-- [项目简介](#-项目简介)
-- [问题背景](#-问题背景)
-- [项目结构](#-项目结构)
-- [快速开始](#-快速开始)
-- [算法原理](#-算法原理)
-- [计算结果](#-计算结果)
-- [注意事项](#-注意事项)
+赛题给出了碳化硅晶圆（附件 1、2）和硅晶圆（附件 3、4）的红外反射光谱。每组光谱的入射角依次为 10° 和 15°，每条光谱含 7,469 个观测点。
 
-## 📋 项目简介
+红外光在外延层的上下界面反射，形成干涉条纹。**条纹间距**反映光学厚度，**波谷宽度**反映多次反射的强弱。
 
-本项目是2025年全国大学生数学建模竞赛B题的完整解决方案，旨在通过**红外干涉法**精确测量碳化硅外延层厚度。项目建立了从单次反射到多光束干涉的完整物理模型，并实现了基于极值点拟合和全谱拟合的两种算法，为半导体材料厚度测量提供了科学、准确、可靠的解决方案。
+![左图为膜内往返零至三次的光路，右图为附件 3 在 10° 下的实测反射率与双光束、多光束模型的拟合曲线](assets/interference.svg)
 
-### ✨ 核心特性
+- **[V1 · 参赛方案](v1_competition/README.md)**　分别分析两个角度的光谱。第二问根据峰谷位置估计膜厚，第三问用传输矩阵法拟合整条光谱。
+- **[V2 · 赛后方案](v2_research/README.md)**　联合拟合同一片晶圆的两条光谱，用条纹间距估计膜厚，用波谷形状检验多次反射的影响。
 
-- 🔍 **双算法实现**：极值点拟合法 + 全谱拟合法
-- 📊 **完整数据处理流程**：数据预处理、去噪、可视化分析
-- 🎯 **高精度测量**：考虑折射率色散和载流子效应
-- 📈 **可靠性评估**：参数不确定度分析和多角度一致性检验
-- 🧮 **多光束干涉分析**：传输矩阵法精确建模
+## 📊 外延层厚度（μm）
 
-### 🎬 工作流程
+第二问采用**双光束模型**，只考虑表面反射光和首次返回光。第三问采用**多光束模型**，计入膜内的多次反射。
 
-```
-原始数据 →  数据预处理 → 去噪处理 → 算法分析  →  结果验证
-    ↓           ↓          ↓           ↓           ↓
-Excel/CSV   格式转换    小波去噪  极值点/全谱  多角度一致性
-```
+| 题目与材料 | V1 论文结果 | V2 联合反演 |
+|---|---:|---:|
+| 第二问·碳化硅 | 7.6883 ± 0.0237 | **7.38005** |
+| 第三问·碳化硅 | 7.257 / 7.284 | **7.38025** |
+| 第三问·硅 | 7.313 / 7.272 | **3.40667** |
 
-### 📸 结果预览
+V1 分别估计 10° 和 15° 下的膜厚，第二问取加权平均，第三问按此顺序列出[论文结果](comparison/paper_values.csv)。V2 [联合拟合](v2_research/results/joint.csv)时，两条光谱共用一个膜厚参数。
 
-<div align="center">
+![碳化硅和硅晶圆在两个入射角下的实测反射率、碳化硅的强共振区及 V2 多光束模型的膜厚估计](assets/overview.png)
 
-![结果概览](./data/figures/combined_summary.png)
-*极值点拟合算法综合结果*
+对于硅，V1 的膜厚估计值约为 V2 的两倍。附件 3 的[实测波谷间距](#波谷间距)更接近 V2 的预测。
 
-</div>
+## 🔬 三问的建模方法
 
-## 🎯 问题背景
+### 问题一 · 从干涉条纹求膜厚
 
-碳化硅（SiC）作为一种新兴的第三代半导体材料，以其优越的综合性能表现正在受到越来越多的关注。碳化硅外延层的厚度是外延材料的关键参数之一，对器件性能有重要影响。因此，制定一套科学、准确、可靠的碳化硅外延层厚度测试标准显得尤为重要。
+记真空波数为 ν（cm⁻¹），膜厚为 d（μm），折射率为 n(ν)，入射角为 θ。在吸收较弱、界面相移近似恒定的波段，将两束反射光的光程差除以真空波长，得到干涉级次
 
-**红外干涉法**是外延层厚度测量的无损伤测量方法，其工作原理：
-- 外延层与衬底因掺杂载流子浓度的不同而有不同的折射率
-- 红外光入射到外延层后，一部分从外延层表面反射出来，另一部分从衬底表面反射回来（图1）
-- 这两束光在一定条件下会产生干涉条纹。可根据红外光谱的波长、外延层的折射率和红外光的入射角等参数确定外延层的厚度。
-*（通常外延层的折射率不是常数，它与掺杂载流子的浓度、红外光谱的波长等参数有关。）*
+$$
+m(\nu)=2\times10^{-4}d\,\nu\sqrt{n(\nu)^2-\sin^2\theta}
+$$
 
-<div align="center">
+式中 10⁻⁴ 是微米到厘米的换算系数。相邻波谷相差一个级次，因此在折射率近似不变时，**外延层越厚，波谷间距越小**。
 
-![单次反射示意图](./img/image1.png)
+V1 直接匹配波峰和波谷的干涉级次。V2 在考虑材料色散后，用条纹周期估计膜厚初值。
 
-*图1：红外干涉法测量原理（单次反射）*
+<details>
+<summary>查看参赛论文中的光路图</summary>
 
-![多光束干涉示意图](./img/image2.png)
+**双光束**　表面反射光与首次返回光
 
-*图2：多光束干涉原理（多次反射与透射）*
+![双光束干涉光路](v1_competition/paper/img/image1.png)
 
-</div>
+**多光束**　光在膜内多次往返
 
-### 问题要求
+![多光束干涉光路](v1_competition/paper/img/image2.png)
 
-1. **问题一**：如果考虑外延层和衬底界面只有一次反射、透射所产生的干涉条纹的情形（图1），建立确定外延层厚度的数学模型。
-2. **问题二**：请根据问题1的数学模型，设计确定外延层厚度的算法。对附件1和附件2提供的碳化硅晶圆片的光谱实测数据，给出计算结果，并分析结果的可靠性。
-3. **问题三**：光波可以在外延层界面和衬底界面产生多次反射和透射（图2），从而产生多光束干涉。请推导产生多光束干涉的必要条件，以及多光束干涉对外延层厚度计算精度可能产生的影响。请根据多光束干涉的必要条件，分析附件3和附件4提供的硅晶圆片的测试结果是否出现多光束干涉，给出确定硅外延层厚度计算的数学模型和算法，以及相应的计算结果。如果你们认为，多光束干涉也会出现在碳化硅晶圆片的测试结果（附件1和附件2）中，从而影响到碳化硅外延层厚度计算的精度，请设法消除其影响，并给出消除影响后的计算结果。
+</details>
 
-## 📁 项目结构
+### 问题二 · 碳化硅厚度反演
 
-```
-CUMCM2025-B/
-├── data/
-│   ├── 附件1.xlsx / 附件1.csv     # 碳化硅数据（10°入射角）
-│   ├── 附件2.xlsx / 附件2.csv     # 碳化硅数据（15°入射角）
-│   ├── 附件3.xlsx / 附件3.csv     # 硅数据（10°入射角）
-│   ├── 附件4.xlsx / 附件4.csv     # 硅数据（15°入射角）
-│   ├── denoised/                  # 去噪后的数据
-│   └── figures/                   # 可视化图表
-├── img/
-│   ├── image1.png                 # 单次反射示意图
-│   └── image2.png                 # 多光束干涉示意图
-│
-├── xlsx_to_csv.py                 # 数据格式转换工具
-├── data_visualization_analysis.py # 数据可视化分析
-├── iterative_extremum_fitter.py   # 极值点拟合算法（问题1、2）
-├── run_multi_angle_analysis.py    # 多角度一致性分析
-├── full_spectrum_thickness.py     # 全谱拟合算法（问题3）
-│
-├── topic-B.pdf                    # 题目描述
-├── paper.pdf                      # 完整论文
-└── requirements.txt               # 环境依赖
-```
+**V1** 用 Drude–Sellmeier 模型描述材料色散。对两条光谱分别做小波去噪，定位峰谷，再用差分进化算法估计膜厚和载流子参数，使波峰级次接近整数、波谷级次接近半整数。
+
+**V2** 用声子振子模型描述晶格振动，用 Drude 项描述自由载流子的响应。先在 1600–4000 cm⁻¹ 波段扫描候选膜厚，再避开强共振区，拟合 450–750 cm⁻¹ 和 1050–4000 cm⁻¹ 两段原始光谱。拟合时，两条光谱共用膜厚和材料参数，仪器增益则分别估计。
+
+<details>
+<summary>查看 V1 的去噪、极值点与级次拟合结果</summary>
+
+![V1 参赛方案极值点拟合汇总](v1_competition/results/figures/combined_summary.png)
+
+[原始光谱](v1_competition/results/figures/raw_spectra_analysis.png) · [小波去噪](v1_competition/results/figures/wavelet_denoising_summary.png) · [去噪残差](v1_competition/results/figures/denoising_residual_analysis.png) · [峰谷定位](v1_competition/results/figures/spectrum_extrema.png) · [干涉级次](v1_competition/results/figures/interference_orders.png) · [复折射率](v1_competition/results/figures/refractive_index.png) · [折射率曲面](v1_competition/results/figures/n_surface.png)
+
+</details>
+
+<details>
+<summary>查看 V2 的厚度扫描、联合拟合与残差</summary>
+
+![两种材料的候选厚度得分，主峰分别位于 7.46 和 3.42 微米](v2_research/figures/scan.png)
+
+![碳化硅双角度拟合及反射率残差](v2_research/figures/SiC_fit.png)
+
+[光学参数](v2_research/results/parameters.json) · [单角度估计](v2_research/results/single.csv) · [联合估计](v2_research/results/joint.csv)
+
+</details>
+
+### 问题三 · 多次反射对膜厚估计的影响
+
+V2 用 a 表示表面的振幅反射系数，用 B 表示光在膜内往返一次的复振幅因子。B 包含传播、衬底反射和相干衰减。对每种偏振，双光束模型的振幅反射系数为
+
+$$
+r_{\mathrm{two}}=a+(1-a^2)B
+$$
+
+每多往返一次，返回光的复振幅就乘以 −aB。叠加表面反射光和各次返回光，得到多光束模型的振幅反射系数
+
+$$
+r_{\infty}=\frac{a+B}{1+aB}
+$$
+
+- **硅**　多次反射使波谷变窄。在 10° 的实测光谱中，940.61 cm⁻¹ 处波谷的半深宽度占两侧峰间距的 **32.1%**。双光束模型预测为 49.9%，多光束模型预测为 **32.2%**。计入多次反射后，双角度联合估计的膜厚从 3.43460 μm 降至 3.40667 μm。
+- **碳化硅**　用多光束模型拟合实测光谱，估计膜厚为 7.38025 μm。逐点扣除模型算出的高阶反射项，再用双光束模型拟合，结果为 7.38023 μm。
+
+[硅的波谷形状](v2_research/figures/valley.png) · [谷宽数据](v2_research/results/valley.csv) · [硅全谱拟合](v2_research/figures/Si_fit.png) · [碳化硅修正结果](v2_research/results/SiC_corrected_fits.csv) · [多光束推导（报告第 6 页）](v2_research/report/analysis.pdf#page=6)
+
+## 📈 两套方案的光谱对照
+
+### 波谷间距
+
+在 1600–3110 cm⁻¹ 波段，硅晶圆的实测光谱（附件 3，10°）有 **4 个波谷**，平均间距为 **423.6 cm⁻¹**。
+
+将论文公布的硅参数代入 V1 全谱模型，同一波段内出现 7 个波谷，平均间距为 199.2 cm⁻¹。V2 的联合拟合曲线有 **4 个波谷**，平均间距为 **423.8 cm⁻¹**，与实测值接近。
+
+![附件 3 实测光谱、V1 论文参数预测曲线与 V2 联合拟合曲线的波谷位置](assets/paper_vs_v2.png)
+
+[硅的拟合参数（论文正文第 24 页）](v1_competition/paper/paper.pdf#page=25) · [波谷位置与间距](comparison/results/periods.csv) · [留出波段的预测误差](comparison/README.md#同波段预测)
+
+### 交互光谱
+
+下载[交互光谱文件](v2_research/interactive/explore.html)，用浏览器打开后即可切换附件和模型。横向拖动放大波段，双击复位。选中波段后可查看残差和区间误差，也可导出 CSV。
+
+<details>
+<summary>查看材料参数、波段选择与角度约束的影响</summary>
+
+- **碳化硅**　将 4H 型等效光学参数换成 6H 型参数，膜厚估计值从 7.38 μm 增至 7.54 μm。
+- **硅**　将模型中的背景折射率调高或调低 0.5%，膜厚估计值相应减小或增大约 0.017 μm。
+
+![模型设定对碳化硅和硅外延层厚度估计值的影响](assets/sensitivity.png)
+
+[敏感性分析](v2_research/results/sensitivity.csv) · [逐段删除](v2_research/results/delete_block.csv) · [跨材料光程修正](v2_research/results/angle_transfer.csv)
+
+</details>
 
 ## 🚀 快速开始
 
-### 环境要求
-
-- Python 3.10+
-- 主要依赖库：
-  - `numpy` - 数值计算
-  - `pandas` - 数据处理
-  - `scipy` - 科学计算与优化
-  - `matplotlib` - 数据可视化
-  - `pywavelets` - 小波去噪
-
-### 安装依赖
+可直接查阅[参赛图表](v1_competition/results/figures/)、[V2 拟合结果](v2_research/results/)和[交互光谱](#交互光谱)。如需重新计算，在项目根目录用 Python 3.11 运行以下命令。
 
 ```bash
-pip install -r requirements.txt
+python -m pip install -r requirements.txt
+python -B v1_competition/src/run_multi_angle_analysis.py
+python -B v2_research/src/run.py --basic
 ```
 
-### 使用流程
+- **V1** 输出第二问在 10° 和 15° 下的膜厚估计值及其加权平均值。
+- **V2** 读取四份 Excel 文件，将双光束和多光束模型的拟合结果写入 `v2_research/basic/`。
 
-#### 1️⃣ 数据格式转换
+<details>
+<summary>查看 V1 全谱拟合、V2 完整分析和对照实验的运行方法</summary>
 
-将Excel格式的原始数据转换为CSV格式：
+V1 第三问的[全谱拟合命令](v1_competition/README.md#使用方法)按附件列出，拟合图和数据保存在 `v1_competition/runs/figures/`。[对照实验](comparison/README.md#第三问的厚度复核)比较了不同搜索范围下的膜厚估计。
 
 ```bash
-python xlsx_to_csv.py ./data/附件1.xlsx
-python xlsx_to_csv.py ./data/附件2.xlsx
-python xlsx_to_csv.py ./data/附件3.xlsx
-python xlsx_to_csv.py ./data/附件4.xlsx
+# V2 反演、交叉验证、数值检验和绘图
+python -B v2_research/src/run.py
+python -B v2_research/src/verify.py
+python -B v2_research/src/figures.py
+python -B v2_research/tests/test_optics.py
+
+# 从保存的参数重建对照表和交互光谱
+python -B comparison/compare.py
+python -B comparison/figures.py
+python -B v2_research/interactive/explorer.py
+python -B tools/check_project.py
 ```
 
-#### 2️⃣ 数据预处理与可视化
-
-对原始光谱数据进行去噪和可视化分析：
-
-```bash
-python data_visualization_analysis.py
-```
-
-**输出文件**：
-- `data/denoised/denoised_附件*.csv` - 去噪后的光谱数据图
-- `data/figures/raw_spectra_analysis.png` - 原始光谱可视化图
-- `data/figures/wavelet_denoising_summary.png` - 去噪效果分析图
-- `data/figures/denoising_residual_analysis.png` - 去噪残差分析图
-
-**示例结果**：
-
-<div align="center">
-
-![原始光谱分析](./data/figures/raw_spectra_analysis.png)
-
-![去噪残差分析](./data/figures/denoising_residual_analysis.png)
-
-![小波去噪效果](./data/figures/wavelet_denoising_summary.png)
-
-</div>
-
-#### 3️⃣ 问题二：极值点拟合算法
-
-基于极值点的迭代优化算法（适用于问题1和问题2）：
-
-```bash
-# 附件1（10°入射角，生成可视化图表）
-python iterative_extremum_fitter.py data/附件1.csv --angle 10 --material sic --plot
-
-# 附件2（15°入射角）
-python iterative_extremum_fitter.py data/附件2.csv --angle 15 --material sic
-```
-
-**输出文件**：
-- `spectrum_extrema.png` - 光谱与极值点图
-- `residuals_vs_index.png` - 残差随样本索引分布图
-- `residuals_hist.png` - 干涉级数残差直方图
-- `refractive_index.png` - 拟合折射率n与k曲线图
-- `n_surface.png` - 折射率实部随波数与载流子浓度的表面可视化图
-- `interference_orders.png` - 干涉级数拟合结果图
-- `de_history.png` - 差分进化优化历史与参数轨迹图
-- `combined_summary.png` - 拟合摘要综合图
-
-**示例结果**：
-
-<div align="center">
-
-![光谱与极值点图](./data/figures/spectrum_extrema.png)
-
-![干涉级数拟合结果图](./data/figures/interference_orders.png)
-
-![拟合折射率n与k曲线图](./data/figures/refractive_index.png)
-
-![折射率实部随波数与载流子浓度的表面可视化图](./data/figures/n_surface.png)
-
-</div>
-
-多角度测量一致性分析：
-```bash
-python run_multi_angle_analysis.py
-```
-
-#### 4️⃣ 问题三：全谱拟合算法
-
-基于传输矩阵法的全谱拟合（考虑多光束干涉）：
-
-```bash
-# 硅数据
-python full_spectrum_thickness.py data/附件3.csv --angle 10 --material si --method global --plot
-python full_spectrum_thickness.py data/附件4.csv --angle 15 --material si --method global --plot
-
-# 碳化硅数据
-python full_spectrum_thickness.py data/附件1.csv --angle 10 --material sic --method global --plot
-python full_spectrum_thickness.py data/附件2.csv --angle 15 --material sic --method global --plot
-```
-
-**输出文件**：
-- `data/figures/附件*_fit_summary.png` - 全谱拟合结果综合图
-
-**示例结果**：
-
-<div align="center">
-
-![附件1全谱拟合](./data/figures/附件1_fit_summary.png)
-*附件1（碳化硅，10°入射角）全谱拟合结果*
-
-![附件3全谱拟合](./data/figures/附件3_fit_summary.png)
-*附件3（硅，10°入射角）全谱拟合结果*
-
-</div>
-
-## 🔬 算法原理
-
-### 问题一：数学模型
-
-#### 单次反射模型
-
-当红外光以入射角 $\theta_0$ 入射到外延层时，发生单次反射和透射（如图1所示）。两束反射光的光程差为：
-
-$$\Delta = 2d\sqrt{n_2(\nu)^2 - \sin^2\theta_0}$$
-
-其中：
-- $d$ - 外延层厚度
-- $n_2(\nu)$ - 外延层折射率（波数 $\nu$ 的函数）
-- $\theta_0$ - 入射角
-
-#### 干涉级数
-
-定义干涉级数 $m(\nu)$ 为：
-
-$$m(\nu) = \frac{\Delta}{\lambda} = 2d\nu\sqrt{n_2(\nu)^2 - \sin^2\theta_0}$$
-
-干涉条件：
-- **极大值点**： $m(\nu_{\text{peak}}) = k$ （整数）
-- **极小值点**： $m(\nu_{\text{valley}}) = k + 0.5$ （半整数）
-
-#### 折射率模型（Drude-Sellmeier）
-
-考虑色散和载流子效应，折射率由复数介电函数决定：
-
-$$\epsilon(\nu) = \epsilon_{\text{bound}}(\nu) + \epsilon_{\text{Drude}}(\nu)$$
-
-- **Sellmeier项**（束缚电子）：
-  $$\epsilon_{\text{bound}}(\lambda) = 1 + \sum_j \frac{B_j\lambda^2}{\lambda^2 - C_j}$$
-
-- **Drude项**（自由载流子）：
-  $$\epsilon_{\text{Drude}}(\omega) = -\frac{\omega_p^2}{\omega^2 + i\gamma\omega}$$
-
-其中 $\omega_p^2 = \frac{Ne^2}{\epsilon_0 m_{\text{eff}}}$， $N$ 为载流子浓度， $\gamma$ 为散射率。
-
-### 问题二：极值点拟合算法
-
-**核心思想**：通过优化算法寻找参数组合 $\{d, N, \gamma\}$，使得所有极值点的干涉级数最接近（半）整数。
-
-**算法流程**：
-1. 📊 **数据预处理**：小波去噪
-2. 🔍 **极值点提取**：使用峰值检测算法
-3. 🎯 **目标函数**：最小化干涉级数残差平方和
-4. 🔄 **全局优化**：差分进化算法（Differential Evolution）
-5. 📈 **可靠性评估**：参数不确定度分析
-
-### 问题三：全谱拟合算法
-
-**核心思想**：使用传输矩阵法（TMM）计算理论反射光谱，通过全谱拟合同时确定厚度和材料参数。
-
-**多光束干涉条件**：
-当外延层与衬底界面的反射率足够高时，会发生多次反射和透射，形成多光束干涉。这要求：
-- 外延层与衬底的折射率差异足够大
-- 外延层厚度与波长的比值适中
-- 材料吸收系数较小
-
-**优势**：
-- ✅ 利用所有数据点，信息利用率高
-- ✅ 自然包含多光束干涉效应
-- ✅ 同时反演外延层和衬底参数
-- ✅ 对噪声更稳健
-
-**传输矩阵法**：
-对于单层薄膜系统（空气/外延层/衬底），总反射率为：
-
-$$R_{\text{theory}}(\nu) = \left|\frac{\eta_0 - Y}{\eta_0 + Y}\right|^2$$
-
-其中 $Y$ 为系统的等效光学导纳，由传输矩阵计算得到。
-
-## 📊 计算结果
-
-### 问题二：碳化硅外延层厚度（极值点拟合）
-
-| 附件  | 入射角 | 厚度 (μm) | 不确定度 (μm) | CV    | 可靠性 |
-| ----- | ------ | --------- | ------------- | ----- | ------ |
-| 附件1 | 10°    | 7.746     | ±0.036        | 0.47% | 高 ✅   |
-| 附件2 | 15°    | 7.646     | ±0.031        | 0.41% | 高 ✅   |
-
-**最终推荐值**： $d = 7.688 \pm 0.024\,\mu\text{m}$（加权平均）
-
-### 问题三：全谱拟合结果
-
-#### 硅外延层（附件3、4）
-- 附件3（10°）： $d = 7.313 \pm 0.056\,\mu\text{m}$
-- 附件4（15°）： $d = 7.272 \pm 0.063\,\mu\text{m}$
-
-#### 碳化硅外延层
-- 附件1（10°）： $d = 7.257 \pm 0.087\,\mu\text{m}$
-- 附件2（15°）： $d = 5.038 \pm 0.035\,\mu\text{m}$
-
-**全谱拟合结果对比**：
-
-| 附件  | 材料 | 入射角 | 极值点拟合 (μm) | 全谱拟合 (μm) | 差异  |
-| ----- | ---- | ------ | --------------- | ------------- | ----- |
-| 附件1 | SiC  | 10°    | 7.746 ± 0.036   | 7.257 ± 0.087 | 6.3%  |
-| 附件2 | SiC  | 15°    | 7.646 ± 0.031   | 5.038 ± 0.035 | 34.1% |
-| 附件3 | Si   | 10°    | -               | 7.313 ± 0.056 | -     |
-| 附件4 | Si   | 15°    | -               | 7.272 ± 0.063 | -     |
-
-> **注**：全谱拟合考虑了多光束干涉效应，对于硅材料（附件3、4）必须使用全谱拟合；对于碳化硅材料，两种方法的结果差异可能反映了多光束干涉的影响。同时，优化算法需要预设合理的参数边界，且该边界对拟合结果的影响较大，受比赛时间限制影响，可能未能将参数调至最优。
-
-## 📝 注意事项
-
-1. ⚠️ **数据路径**：确保数据文件位于 `data/` 目录下
-2. ⚠️ **字体支持**：Windows系统自动检测中文字体，Linux/Mac可能需要配置
-3. ⚠️ **计算时间**：全谱拟合算法计算量较大，可能需要几分钟
+[从头运行全部对照实验](comparison/README.md#复现实验) · [生成建模报告](v2_research/README.md#报告排版)
+
+</details>
+
+## 📁 项目结构
+
+| 目录 | 内容 |
+|---|---|
+| [problem](problem/) | B 题原文 |
+| [data](data/README.md) | 四份原始光谱及对应的 CSV 文件 |
+| [v1_competition](v1_competition/README.md) | 参赛论文、代码和图表 |
+| [v2_research](v2_research/README.md) | 联合反演、模型验证和建模报告 |
+| [comparison](comparison/README.md) | 膜厚、波谷间距和预测误差对比 |
+| [tools](tools/) | 数据转换和项目检查脚本 |
 
 ## 🙏 致谢
 
-衷心感谢指导老师的悉心指点😊，感谢队友们在比赛期间的并肩作战💪，让本次参赛圆满结束！
+感谢老师的悉心指导，也谢谢并肩作战的队友们！
 
 ## 📧 联系方式
 
-如有任何问题或建议，欢迎通过Issue提出，也可以发送邮件至 [lxywasd@gmail.com](mailto:lxywasd@gmail.com) 与我联系。
+欢迎在 [GitHub Issues](https://github.com/Skyler-Luo/CUMCM2025-B/issues) 里交流建模思路或反馈代码问题，也可以发邮件到 [lxywasd@gmail.com](mailto:lxywasd@gmail.com)。
 
 ---
 
-**⭐ 如果这个项目对您有帮助，请给个Star支持一下~ ⭐**
+⭐ 如果这两套解法对你有启发，欢迎点个 **[Star](https://github.com/Skyler-Luo/CUMCM2025-B)**！

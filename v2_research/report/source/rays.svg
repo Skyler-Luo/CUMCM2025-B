@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 672 128" width="672" height="128">
+<defs>
+<marker id="a" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#00786f"/></marker>
+<marker id="b" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#395f98"/></marker>
+</defs>
+<path d="M0 53H672V103H0Z" fill="#e3f3f1"/>
+<path d="M0 103H672V128H0Z" fill="#e7ecf1"/>
+<path d="M0 53H672M0 103H672" fill="none" stroke="#84a3b2"/>
+<path d="M209 0V99 M259 0V99" fill="none" stroke="#9eb3c1" stroke-dasharray="4 4"/>
+<g fill="none" stroke-width="2.6" stroke-linecap="round">
+<path d="M145 5L208 52" stroke="#395f98" marker-end="url(#b)"/>
+<path d="M209 53L273 5" stroke="#395f98" marker-end="url(#b)"/>
+<path d="M209 53L234 103L259 53L323 5" stroke="#00786f" marker-end="url(#a)"/>
+</g>
+<path d="M217 78L226 86L226 74Z M243 74L254 78L253 66Z" fill="#00786f"/>
+<path d="M209 30A23 23 0 0 0 190.6 39.2 M430 54V102 M426 61L430 54L434 61 M426 95L430 102L434 95" stroke="#375970" stroke-width="1.25" fill="none"/>
+<g font-family="Microsoft YaHei, sans-serif" font-size="13" fill="#162f44">
+<text x="14" y="33">空气　0</text><text x="14" y="84">外延层　1</text><text x="14" y="120">衬底　2</text>
+<text x="113" y="17" fill="#395f98">入射</text>
+<text x="280" y="15" fill="#395f98">①</text><text x="331" y="15" fill="#00786f">②</text>
+<text x="510" y="19" fill="#395f98">①　表面反射</text><text x="510" y="41" fill="#00786f">②　衬底反射一次</text>
+<text x="185" y="25" font-family="Cambria" font-size="17" font-style="italic">θ</text>
+<text x="441" y="83" font-family="Cambria" font-size="17" font-style="italic">d</text>
+</g></svg>

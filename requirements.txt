@@ -1,8 +1,3 @@
-cycler
-matplotlib
-numpy
-pandas
-scipy
-seaborn
-tqdm
-PyWavelets
+# Python 3.11 · install both implementations and the comparison scripts
+-r v1_competition/requirements.txt
+-r v2_research/requirements.txt

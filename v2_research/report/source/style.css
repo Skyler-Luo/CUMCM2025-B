@@ -1,0 +1,65 @@
+@page{size:A4;margin:0}
+*{box-sizing:border-box}
+:root{--ink:#162f44;--teal:#00786f;--grey:#456077;--line:#cddce1;--bg:#eef6f5;--rust:#be511e}
+body{font-family:"Segoe UI","Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif;margin:0;background:#e3ebef;color:var(--ink);font-size:15px;line-height:1.72;font-variant-numeric:tabular-nums}
+article{width:210mm;height:296.9mm;margin:18px auto;position:relative;background:white;padding:12mm 16mm 16mm;box-shadow:0 3px 22px #203d5122}
+header,footer{font-size:12px;font-weight:600;color:var(--grey);display:flex;align-items:center;justify-content:space-between;letter-spacing:1px}
+header{padding-bottom:10px;border-bottom:1px solid var(--line);margin-bottom:21px}
+header b{color:var(--teal);font-weight:700;letter-spacing:1.6px}
+header b:before{content:"";display:inline-block;width:18px;height:8px;background:var(--teal);margin-right:9px}
+footer{position:absolute;bottom:9mm;left:16mm;right:16mm;border-top:1px solid var(--line);padding-top:8px;font-weight:400;font-size:11.5px}
+footer b{font-size:13px}
+h1,h2,h3,p{margin:0}
+h1,h2,h3{line-height:1.36;letter-spacing:.15px}
+h1{font-size:33px;font-weight:750;margin-bottom:11px}
+h2{font-size:27px;margin:0 0 12px}
+h3{font-size:18px;margin:21px 0 8px;color:var(--teal)}
+p{margin:8px 0;text-align:justify}
+em{font-weight:650;font-style:normal;color:var(--teal)}
+a{color:var(--teal);text-decoration:none}
+sub,sup{line-height:0}
+strong{font-weight:650}
+.lead{font-size:16px;color:#314f63;line-height:1.73;margin-bottom:16px}
+.notice{margin:17px 0 6px;background:var(--bg);border-left:3px solid var(--teal);padding:11px 15px;color:#193f47;line-height:1.72;font-size:14.6px}
+.legend{display:flex;justify-content:center;gap:28px;align-items:center;color:var(--grey);font-size:13px;margin:8px 0}
+.legend i{display:inline-block;width:21px;border-top:3px solid var(--ink);margin-right:6px;vertical-align:middle}
+.legend i.multi{border-color:var(--teal)}
+.legend i.two{border-color:#ce5c27;border-style:dashed;border-width:2px 0 0}
+.legend i.fit{border-color:var(--teal);border-style:dashed;border-width:2px 0 0}
+.legend i.res{border-color:#3963a5;border-width:2px 0 0}
+figure{padding:0;margin:14px 0 10px}
+figure img{display:block;width:100%;height:auto}
+figcaption,.note{font-size:13px;color:var(--grey);line-height:1.6;margin-top:6px;text-align:justify}
+table{border-collapse:collapse;margin:12px 0 7px;width:100%;font-size:14px;line-height:1.45;text-align:right;white-space:nowrap}
+th,td{padding:8px 10px;border-bottom:1px solid #dae4e8}
+th{background:#eaf2f5;color:#294959;border-top:1px solid #b2c8cd;font-size:13.5px;font-weight:600}
+td:first-child,th:first-child{text-align:left}
+tr:last-child td{border-bottom:1px solid #b2c8cd}
+tr.key{font-weight:650;color:var(--teal);background:#f4f9f8}
+table.left td,table.left th{text-align:left}
+.compact td,.compact th{padding:6px 8px}
+.dense{font-size:14.5px;line-height:1.65}
+.dense h3{margin-top:16px}
+article:nth-of-type(-n+2){font-size:14.5px;line-height:1.62}
+article:nth-of-type(-n+2) h3{margin:13px 0 5px}
+article:nth-of-type(-n+2) figure{margin:8px 0}
+article:nth-of-type(-n+2) .notice{margin:11px 0 0;padding:8px 13px;font-size:14px}
+article:nth-of-type(-n+2) .lead{margin-bottom:8px;font-size:15px}
+article:first-of-type .labels{margin:12px 0;padding:10px 0 12px}
+article:first-of-type .labels span{font-size:37px}
+article:first-of-type h1{font-size:31px}
+article:first-of-type figure img{width:95%;margin:auto}
+article:nth-of-type(2) figure img{width:96%;margin:auto}
+.eq{display:flex;justify-content:center;align-items:center;position:relative;margin:12px 0;max-width:100%;min-height:27px}
+.eq img{display:block;max-width:94%;height:auto}
+.eq small{position:absolute;right:2px;color:#627989;font-size:12.5px}
+.num{color:var(--teal);font-weight:650;margin-right:9px}
+.labels{display:flex;margin:21px 0 18px;padding:12px 0 16px;border-top:2px solid var(--teal);border-bottom:1px solid var(--line)}
+.labels div{flex:1;font-size:14px;font-weight:600;color:var(--grey)}
+.labels div:last-child{border-left:1px solid var(--line);padding-left:29px}
+.labels span{display:block;color:var(--teal);font-size:41px;line-height:1.2;letter-spacing:-1px;font-weight:650}
+.labels small{font-size:22px;letter-spacing:0}
+.refs p{font-size:13.1px;line-height:1.46;text-align:left;padding-left:26px;text-indent:-26px;margin:9px 0}
+.refs b{color:var(--teal);display:inline-block;text-indent:0;width:26px}
+code{font-family:Consolas,monospace;font-size:.95em;color:#1a5464}
+@media print{body{background:white}article{margin:0;box-shadow:none;break-after:page}article:last-of-type{break-after:auto}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}

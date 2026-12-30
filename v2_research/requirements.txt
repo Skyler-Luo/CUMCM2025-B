@@ -1,0 +1,6 @@
+# Versions used to produce the numerical tables (Python 3.11).
+numpy==1.26.4
+scipy==1.11.1
+pandas==2.0.3
+openpyxl==3.0.10
+matplotlib==3.7.2

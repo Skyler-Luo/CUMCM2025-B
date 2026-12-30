@@ -1,0 +1,12 @@
+*.xlsx binary
+*.pdf binary
+*.png binary
+*.py text eol=lf
+*.js text eol=lf
+*.cjs text eol=lf
+*.md text eol=lf
+*.csv text
+v2_research/interactive/explore.html linguist-generated=true
+v2_research/results/** linguist-generated=true
+v1_competition/results/** linguist-generated=true
+comparison/results/** linguist-generated=true
