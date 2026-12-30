@@ -15,7 +15,7 @@
 对于以 cm⁻¹ 为单位的波数 $\nu$ 和以 μm 为单位的厚度 $d$，V1 第二问使用
 
 $$
-m(\nu)=2\times10^{-4} d\,\nu\sqrt{\max(0,\operatorname{Re}(n)^2-\sin^2\theta)}.
+m(\nu)=2\times10^{-4} d\,\nu\sqrt{\max(0,\mathrm{Re}(n)^2-\sin^2\theta)}.
 $$
 
 对波峰计算到最近整数级次的距离，对波谷计算到最近半整数级次的距离。以两类距离的平方和为目标函数，用差分进化算法估计膜厚和材料参数。
@@ -68,11 +68,3 @@ python -B v1_competition/src/full_spectrum_thickness.py data/csv/附件4.csv --a
 - `--bootstrap 50` 启用 50 次重复拟合。代码按残差标准差生成高斯扰动，论文采用残差有放回抽样。[复算结果](../comparison/results/v1_bootstrap.csv)
 - `--plot` 额外弹出图窗。`--output-dir`、`--figure-dpi` 和 `--figure-format` 可修改导出选项。命令行保留了 `lm` 参数名，内部调用的是有界 `trf`。
 - 原流程以去噪后的 0–1 反射率计算误差，版本间对照以原始反射率百分数计分，误差单位为百分点。
-
-## 原始文件索引
-
-[原始光谱](results/figures/raw_spectra_analysis.png) · [去噪汇总](results/figures/wavelet_denoising_summary.png) · [去噪残差](results/figures/denoising_residual_analysis.png)
-
-[极值点](results/figures/spectrum_extrema.png) · [干涉级次](results/figures/interference_orders.png) · [折射率](results/figures/refractive_index.png) · [参数曲面](results/figures/n_surface.png) · [迭代记录](results/figures/de_history.png)
-
-[附件 1 拟合图](results/figures/附件1_fit_summary.png) · [附件 2 拟合图](results/figures/附件2_fit_summary.png) · [附件 3 拟合图](results/figures/附件3_fit_summary.png) · [附件 4 拟合图](results/figures/附件4_fit_summary.png)

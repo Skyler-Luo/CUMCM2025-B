@@ -68,16 +68,3 @@ python -B v2_research/report/source/build.py --html-only
 ```
 
 运行后打开 `v2_research/report/source/index.html` 预览。生成 PDF 时，安装 Node.js、Playwright 和 Chrome 或 Edge，去掉 `--html-only` 运行。脚本逐页检查边界后导出 [analysis.pdf](report/analysis.pdf)。可通过 `CHROME_PATH` 指定浏览器路径。
-
-## 计算约定与文件索引
-
-- `optics.py` 中对每个偏振采用同一切向电场约定，`feedback=0` 表示只计算首个返回波，`feedback=1` 表示相干求和。两角度共同估计厚度和材料参数，各有独立的慢变增益。
-- [input_audit.csv](results/input_audit.csv) 记录原始 Excel 的 SHA-256、采样网格、最高反射率与入选点数。
-- `joint.csv` 与 `single.csv` 分别记录共享厚度拟合和单角度独立拟合。列 `mae`、`rmse` 和 `max_abs` 均使用反射率百分点，`d_um` 使用微米。
-- `*_scan.csv`、`*_starts.csv`、`wide_scan.csv`、`carrier_starts.csv` 记录周期扫描、局部极值起点和材料参数起点检验。
-- `*_spectra.csv` 中 `used=0` 的点保留原始观测，模型列为空。`fit` 含增益，`optical` 为不含增益的反射率百分数，`res` 为实测减预测，`loop` 为两偏振中较大的往返振幅比。
-- `parameters.json` 记录软件版本和模型参数。F 与 S 是归一化的等离子体频率平方，g 是衬底归一化阻尼。增益为 1 加上 c0、c1、c2 对应的常数、一次和二次项。b 是有效相干衰减系数。
-- `cv.csv`、`folds.csv` 与 `*_cv100.csv`、`*_cv180.csv` 分别给出总体、逐折和逐点的留出结果。`slack` 引入两角度间的光程差异，`sharp` 固定 b=0，`constant_gain` 采用常量增益。
-- `valley.csv`、`loop.csv`、`feedback.csv` 记录谷形、分波段高阶影响和连续调节高阶返回系数的结果。
-- [碳化硅修正结果](results/SiC_corrected_fits.csv)列出扣除高阶反射后的膜厚估计。运行 `python -B v2_research/src/verify.py` 可在本地生成 `v2_research/results/SiC_correction.csv`，查看各波数的修正量和修正光谱。
-- [sensitivity.csv](results/sensitivity.csv)、[delete_block.csv](results/delete_block.csv) 和 [angle_transfer.csv](results/angle_transfer.csv) 分别记录参数敏感性、逐段删除和跨材料光程修正实验。`sign` 为 1、0、−1 时分别表示同向修正、无修正和反向修正。
